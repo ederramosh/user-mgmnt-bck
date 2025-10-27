@@ -14,6 +14,15 @@ Route::middleware('api.key')->group(function(){
         
         Route::post('/login',[UserController::class,'login']);
 
+        Route::get('/users',[UserController::class,'listInfoUsers']);
+        
+        Route::put('/users/:id',[UserController::class,'updateUser']);
+        
+        Route::delete('/users/:id',[UserController::class,'destroy']);
+
+        Route::delete('/users/stats',[UserController::class,'stats']);
+
+
     });
 
 });

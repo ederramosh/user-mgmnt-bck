@@ -179,4 +179,59 @@ class UserController extends Controller
             'longitude' => null
         ];
     }
+
+    public function listInfoUsers()
+    {
+        // listar todos los usuarios, omitiendo password
+        $users = User::select('id','name','email','created_at','updated_at')->get();
+        return response()->json($users);
+    }
+
+    public function updateUser(Request $request, $id)
+    {
+        $user = User::find($id);
+        if (!$user) {
+            return response()->json(['message'=>'User Not Found'], 404);
+        }
+        // Validar el request según campos que permites cambiar
+        $data = $request->validate([
+            'name' => 'sometimes|string|max:255',
+            'email' => 'sometimes|email|unique:users,email,'.$user->id,
+            'password' => 'sometimes|string|min:6|confirmed',
+        ]);
+        if (isset($data['password'])) {
+            $data['password'] = Hash::make($data['password']);
+        }
+        $user->update($data);
+        return response()->json(['message'=>'User Updated Successfully','user'=>$user]);
+    }
+
+    public function destroy($id)
+    {
+        $user = User::find($id);
+        if (!$user) {
+            return response()->json(['message'=>'User Not Founded'], 404);
+        }
+        $user->delete();
+        return response()->json(['message'=>'User Removed Successfully']);
+    }
+
+    public function stats()
+    {
+        $now = now();
+
+        $dayAgo = $now->subDay();
+        $weekAgo = now()->subWeek();
+        $monthAgo = now()->subMonth();
+
+        $daily = User::where('created_at', '>=', $dayAgo)->count();
+        $weekly = User::where('created_at', '>=', $weekAgo)->count();
+        $monthly = User::where('created_at', '>=', $monthAgo)->count();
+
+        return response()->json([
+            'daily' => $daily,
+            'weekly' => $weekly,
+            'monthly' => $monthly,
+        ]);
+    }
 }
