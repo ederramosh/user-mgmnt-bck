@@ -14,13 +14,13 @@ Route::middleware('api.key')->group(function(){
         
         Route::post('/login',[UserController::class,'login']);
 
-        Route::get('/users',[UserController::class,'listInfoUsers']);
+        Route::get('/users',[UserController::class,'listInfoUsers'])->middleware('jwt.auth');
         
-        Route::put('/users/:id',[UserController::class,'updateUser']);
+        Route::put('/users/:id',[UserController::class,'updateUser'])->middleware('jwt.auth');
         
-        Route::delete('/users/:id',[UserController::class,'destroy']);
+        Route::delete('/users/:id',[UserController::class,'destroy'])->middleware('jwt.auth');
 
-        Route::delete('/users/stats',[UserController::class,'stats']);
+        Route::delete('/users/stats',[UserController::class,'stats'])->middleware('jwt.auth');
 
 
     });

@@ -2,6 +2,8 @@
 
 namespace App\Services;
 use Firebase\JWT\JWT;
+use Exception;
+use Firebase\JWT\Key;
 
 class JWTService{
     
@@ -17,7 +19,7 @@ class JWTService{
 
     //Generar un access_token
 
-    public function generateAccessToken(array $payload, int $expiresIn=3600): string
+    public function generateAccessToken(array $payload, int $expiresIn=300): string
     {
 
         $issuedAt = time();
@@ -58,4 +60,23 @@ class JWTService{
         ];
     }
 
+    public function decodeAccessToken(string $token){
+        try {
+            
+            return JWT::decode($token, new Key($this->secretKey, $this->algorithm));
+
+        } catch (\Exception $e) {
+            throw new Exception('Invalid or expired access token'. $e->$getMessage());
+        }
+    }
+
+    public function decodeRefreshToken(string $token){
+        try {
+            
+            return JWT::decode($token, new Key($this->refreshSecretKey, $this->algorithm));
+
+        } catch (\Exception $e) {
+            throw new Exception('Invalid or expired access token'. $e->$getMessage());
+        }
+    }
 }
