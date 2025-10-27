@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Services;
+use Firebase\JWT\JWT;
+
+class JWTService{
+    
+    private string $secretKey;
+    private string $refreshSecretKey;
+    private string $algorithm = 'HS256';
+
+    public function __construct() 
+    {
+        $this->secretKey = config('app.key');
+        $this->refreshSecretKey = config('app.key').'_refresh';
+    }
+
+    //Generar un access_token
+
+    public function generateAccessToken(array $payload, int $expiresIn=3600): string
+    {
+
+        $issuedAt = time();
+        $expire = $issuedAt + $expiresIn;
+
+        $tokenPayload = array_merge($payload, [
+            'iat' => $issuedAt,
+            'exp' => $expire,
+            'type' => 'access_token',
+        ]);
+
+        return JWT::encode($tokenPayload, $this->secretKey, $this->algorithm);
+
+    }
+
+    // Generar un Refresh del Token
+    public function generateRefreshToken(array $payload, int $expiresIn=86400): string
+    {
+        $issuedAt = time();
+        $expire = $issuedAt + $expiresIn; // El token expira en un dia
+
+        $tokenPayload = array_merge($payload, [
+            'iat' => $issuedAt,
+            'exp' => $expire,
+            'type' => 'refresh_token',
+        ]);
+
+        return JWT::encode($tokenPayload, $this->refreshSecretKey, $this->algorithm);
+    
+    }
+
+    // Generar ambos tipos de token
+    public function generateTokenPair(array $payload): array
+    {
+        return [
+            'access_token' => $this->generateAccessToken($payload),
+            'refresh_token' => $this->generateRefreshToken($payload),
+        ];
+    }
+
+}
